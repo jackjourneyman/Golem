@@ -1,4 +1,4 @@
-"""
+successfully downloaded text file (SHA: 01d6faf627e85c7da346a780375c03a4590fa5b2)"""
 Agent System for Golem.
 
 Golem is a read-only documentation and question-answering agent for a Home
@@ -425,12 +425,22 @@ Remember: You are assisting with a production Home Assistant system. Accuracy an
                         total_cached_tokens += cached_tokens
 
                     # Stream text tokens to the caller as they arrive.
-                    if delta.content:
-                        accumulated_content += delta.content
+                    # Some models (e.g. Mistral 5 Flash) return delta.content
+                    # as a list of content segments rather than a plain string;
+                    # normalise both shapes before accumulating or emitting.
+                    content = delta.content
+                    if isinstance(content, list):
+                        content = "".join(
+                            part.get("text", "") if isinstance(part, dict)
+                            else getattr(part, "text", "")
+                            for part in content
+                        )
+                    if content:
+                        accumulated_content += content
                         yield {
                             "event": "token",
                             "data": json.dumps({
-                                "content": delta.content,
+                                "content": content,
                                 "iteration": iteration
                             })
                         }
