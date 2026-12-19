@@ -1,9 +1,15 @@
-# Changelog
+successfully downloaded text file (SHA: f43e6293600bca5b344164074063aaf58ec706b5)# Changelog
 
 All notable changes to The Golem add-on will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.6.2] - 2026-12-19
+
+`src/agents/agent_system.py`
+
+Fixed a streaming error when the model returns `delta.content` as a list of content segments rather than a plain string (observed with Mistral 5 Flash). The content of each streamed delta is now normalised to a string before accumulation and before the token event is emitted.
 
 ## [0.6.1] - 2026.10.11
 
